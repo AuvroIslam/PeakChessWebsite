@@ -1,7 +1,9 @@
-// The leaderboard cash prize: a countdown (home, leaderboard) and a one-time announcement modal.
+// The leaderboard cash prize: a countdown (home, leaderboard), a one-time announcement modal and the
+// rules sheet (opened from both).
 // The deadline and the 1-hour cookie live in src/lib/prize.ts. Styles: src/styles/prize.css.
 import "../styles/prize.css";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { markPrizeSeen, PRIZE, prizeSeenRecently, useCountdown, type Countdown } from "../lib/prize";
@@ -47,6 +49,7 @@ export function PrizePill() {
 /** The prize card at the top of the leaderboard. */
 export function PrizeCard() {
   const c = useCountdown();
+  const [rules, setRules] = useState(false);
   return (
     <section className="prize-card" aria-label="Leaderboard prize">
       <span className="prize-badge">
@@ -66,9 +69,61 @@ export function PrizeCard() {
             <span>Whoever is top of the leaderboard on {PRIZE.endsText} wins it.</span>
           </>
         )}
+        <button type="button" className="prize-rules-link" onClick={() => setRules(true)}>
+          <Icon name="info" size={15} />
+          Rules and details
+        </button>
       </div>
       {!c.ended && <Cells c={c} />}
+      {rules && <PrizeRules onClose={() => setRules(false)} />}
     </section>
+  );
+}
+
+/** The prize rules: how to win, fair play, and that the organizers decide. */
+export function PrizeRules({ onClose }: { onClose: () => void }) {
+  const titleId = useId();
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    dialog.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  // rendered on <body>: the prize card clips and contains fixed children
+  return createPortal(
+    <div className="prize-modal-scrim prize-rules-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={dialog} tabIndex={-1} className="prize-modal prize-rules" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <button className="prize-modal-close" onClick={onClose} aria-label="Close">
+          <Icon name="close" size={20} />
+        </button>
+        <span className="prize-kicker">
+          <Icon name="info" size={16} />
+          Leaderboard prize
+        </span>
+        <h2 id={titleId}>Rules and details</h2>
+        <ol className="prize-rules-list">
+          <li>
+            <b>How to win.</b> The signed-in player at #1 on the leaderboard on {PRIZE.endsText} wins {PRIZE.amount}.
+            Your PLO goes up and down with ranked Arena matches; friendly matches don't count.
+          </li>
+          <li>
+            <b>Fair play.</b> Any kind of cheating or misuse of the system may lead to disqualification. That includes
+            engine or outside help, more than one account, and tapping at random to farm rating.
+          </li>
+          <li>
+            <b>Organizers decide.</b> All decisions are made by the organizers, and these rules can change. The
+            organizers' decision is final.
+          </li>
+        </ol>
+        <div className="prize-modal-actions">
+          <button className="btn primary" onClick={onClose}>
+            Got it
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -87,6 +142,7 @@ export function PrizeModal() {
   const titleId = useId();
   const c = useCountdown();
   const dialog = useRef<HTMLDivElement>(null);
+  const [rules, setRules] = useState(false);
 
   useEffect(() => {
     if (decided.current || c.ended || QUIET.some((p) => pathname.startsWith(p))) return;
@@ -106,10 +162,10 @@ export function PrizeModal() {
   useEffect(() => {
     if (!open) return;
     dialog.current?.focus(); // focus the dialog (screen readers announce it), not a button
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !rules && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, rules]);
 
   // a match started underneath (e.g. from a friend link): get out of the way
   useEffect(() => {
@@ -154,7 +210,12 @@ export function PrizeModal() {
             Leaderboard
           </Link>
         </div>
+        <button type="button" className="prize-rules-link" onClick={() => setRules(true)}>
+          <Icon name="info" size={15} />
+          Rules and details
+        </button>
       </div>
+      {rules && <PrizeRules onClose={() => setRules(false)} />}
     </div>
   );
 }

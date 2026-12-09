@@ -276,3 +276,58 @@
     margin-left: auto;
   }
 }
+
+/* ---------------------------------------------------------------- rules */
+.prize-rules-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c5e89a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prize-rules-link:hover {
+  text-decoration: underline;
+}
+.prize-modal > .prize-rules-link {
+  align-self: center;
+  margin-top: 14px;
+  color: var(--brand-muted);
+}
+/* on top of the announcement when opened from it */
+.prize-rules-scrim {
+  z-index: 101;
+  overflow-y: auto;
+  align-items: safe center;
+}
+.prize-rules {
+  width: min(520px, 100%);
+}
+.prize-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.prize-rules-list li {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--brand-muted);
+}
+.prize-rules-list b {
+  color: var(--brand-text);
+}
