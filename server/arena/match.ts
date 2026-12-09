@@ -287,7 +287,7 @@ export class Match {
     const answer = this.correctSide(s.idx);
     const correct = side === answer;
     if (correct) this.solve(i);
-    else s.mistakes++;
+    else this.miss(i, true);
     this.sendTo(i, {
       t: "verdict",
       matchId: this.id,
@@ -308,8 +308,20 @@ export class Match {
     const s = this.sides[i];
     if (this.state !== "playing" || s.finished || idx !== s.idx) return;
     if (correct) this.solve(i);
-    else s.mistakes++;
+    else this.miss(i, !isPuzzle(this.items[idx]));
     this.afterItem(i);
+  }
+
+  /**
+   * A wrong answer. In a position item (one of two boards) it also takes a point off the score, so
+   * tapping at random scores about nothing: a coin flip is right half the time, and without the
+   * penalty fast random taps beat anyone who actually looks at the boards. The score never drops
+   * below zero.
+   */
+  private miss(i: Side, position: boolean) {
+    const s = this.sides[i];
+    s.mistakes++;
+    if (position && s.solved > 0) s.solved--;
   }
 
   private solve(i: Side) {

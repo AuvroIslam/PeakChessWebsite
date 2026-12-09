@@ -29,7 +29,7 @@ const MODES: Record<ArenaMode, { label: string; icon: IconName; title: string; l
     label: "Positions",
     icon: "scale",
     title: "Position battles, one on one.",
-    lead: "Three minutes, the same pairs of positions for you and a player near your level. Pick the better one more often to win PLO.",
+    lead: "Three minutes, the same pairs of positions for you and a player near your level. Pick the better one more often to win PLO. A wrong pick costs a point.",
   },
 };
 

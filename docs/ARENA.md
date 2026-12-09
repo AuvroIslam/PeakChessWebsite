@@ -205,7 +205,8 @@ All match logic is **server-authoritative**: the server holds solutions, the clo
   show it briefly).
 - Position items: the server randomly swaps A/B per item and sends `left`/`right` FENs and `forSide`;
   the client sends `left`/`right`.
-- Score = puzzles solved. Winner = more solved; tie-break 1: fewer mistakes; tie-break 2: lower total
+- Score = items solved; in a position match a wrong pick also takes a point off (never below 0), so
+  random guessing scores about nothing. Winner = higher score; tie-break 1: fewer mistakes; tie-break 2: lower total
   time to the last solve; still equal = draw.
 - If a player disconnects for more than 15 s during a match, they lose (the opponent wins with their
   current score). Leaving the queue is free.
