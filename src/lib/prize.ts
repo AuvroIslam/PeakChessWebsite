@@ -1,14 +1,14 @@
-// The leaderboard cash prize: $10 to whoever is #1 when the round closes, 15 December 2026 at 12:00 AM
-// Bangladesh time (UTC+6), i.e. 14 December 18:00 UTC. Used by the countdown (home, leaderboard) and the
+// The leaderboard cash prize: $10 to whoever is #1 when the round closes, 20 December 2026 at 12:00 AM
+// Bangladesh time (UTC+6), i.e. 19 December 18:00 UTC. Used by the countdown (home, leaderboard) and the
 // announcement modal (src/components/Prize.tsx).
 import { useEffect, useState } from "react";
 
 export const PRIZE = {
   amount: "$10",
-  /** 2026-12-15 00:00 in Asia/Dhaka (UTC+6) */
-  endsAt: Date.UTC(2026, 11, 14, 18, 0, 0),
+  /** 2026-12-20 00:00 in Asia/Dhaka (UTC+6) */
+  endsAt: Date.UTC(2026, 11, 19, 18, 0, 0),
   /** how the deadline is written everywhere */
-  endsText: "15 December, 12:00 AM Bangladesh time",
+  endsText: "20 December, 12:00 AM Bangladesh time",
 };
 
 export type Countdown = { ended: boolean; days: number; hours: number; minutes: number; seconds: number };
