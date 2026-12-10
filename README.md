@@ -145,5 +145,21 @@ runs on **Render** (free tier) from the same repo.
    `VITE_FIREBASE_APP_ID`, `VITE_USE_EMULATORS=false` and `VITE_API_URL=<your Render URL>`, then deploy.
 4. **Firebase Auth**: Authentication > Settings > Authorized domains > add your Vercel domain.
 
-Render's free tier sleeps after 15 minutes without traffic; the first visit after that takes about a
-minute to wake the API (matches in progress are lost on a restart).
+The live API runs on a paid Render instance, so it doesn't sleep. On Render's free tier it would sleep
+after 15 minutes without traffic, and the first visit after that takes about a minute to wake it.
+
+## Known issue: packet loss on the host network (December 2026)
+
+Some players saw delayed answers, frozen clocks or dropped connections during ranked matches. The cause
+was packet loss on the hosting provider's network between players and the API server, not a bug in the
+game. The arena is built to cope with this:
+
+- **The server is the referee.** It holds the clock, the answers and the score, so a slow or lost
+  packet can't change a result. The client only sends moves and shows what the server says.
+- **Reconnects are automatic.** A dropped socket gets 15 seconds to come back. The match then picks up
+  where it was, with the same score and the current puzzle restarted.
+- **Dead connections are cleaned up.** The server pings every socket every 25 seconds and closes the
+  ones that stop answering, so a stalled connection never leaves a match hanging.
+
+If the network drops for longer than 15 seconds, that player loses the match, the same rule as closing
+the tab.
